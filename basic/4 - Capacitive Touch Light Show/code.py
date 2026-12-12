@@ -12,18 +12,57 @@ Whenever user touches a capacitive touch pad:
 """
 
 from adafruit_circuitplayground.express import cpx
+import time
 
 # Setup code goes here
-# - Import libraries
-# - Set NeoPixel brightness
-# - Initialize variables
-# - Define functions
-# - And so on
+cpx.pixels.brightness = 0.3
+
+# Track whether each light is on or off
+states = [False, False, False, False, False, False, False]
+
+# Track whether each pad was touched previously
+previous_touches = [False, False, False, False, False, False, False]
+
+# Store the NeoPixel numbers for each pad
+pixels = [
+    [5, 6],
+    [7, 8],
+    [9],
+    [0],
+    [1, 2],
+    [3],
+    [4]
+]
 
 while True:
-    # Looping code goes here
-    # - Checking for inputs
-    # - Processing data
-    # - Updating outputs
-    # - And so on
-    pass
+
+    # Read the current touch states
+    touches = [
+        cpx.touch_A1,
+        cpx.touch_A2,
+        cpx.touch_A3,
+        cpx.touch_A4,
+        cpx.touch_A5,
+        cpx.touch_A6,
+        cpx.touch_A7
+    ]
+
+    for i in range(7):
+
+        # Check for a new touch
+        if touches[i] and not previous_touches[i]:
+
+            # Toggle the light state
+            states[i] = not states[i]
+
+            # Update the associated NeoPixels
+            for pixel in pixels[i]:
+                if states[i]:
+                    cpx.pixels[pixel] = (0, 0, 255)
+                else:
+                    cpx.pixels[pixel] = (0, 0, 0)
+
+        # Remember the current touch state
+        previous_touches[i] = touches[i]
+
+    time.sleep(0.02)

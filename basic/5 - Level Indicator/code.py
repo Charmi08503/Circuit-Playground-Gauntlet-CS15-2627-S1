@@ -9,18 +9,51 @@ The Circuit Playground Express in continuously checking its accelerometer values
 """
 
 from adafruit_circuitplayground.express import cpx
+import time
 
 # Setup code goes here
-# - Import libraries
-# - Set NeoPixel brightness
-# - Initialize variables
-# - Define functions
-# - And so on
+cpx.pixels.brightness = 0.3
+
+tone_playing = False
 
 while True:
-    # Looping code goes here
-    # - Checking for inputs
-    # - Processing data
-    # - Updating outputs
-    # - And so on
-    pass
+    # Read accelerometer values
+    x, y, z = cpx.acceleration
+
+    # Turn off all pixels before updating
+    cpx.pixels.fill((0, 0, 0))
+
+    # Check if the Circuit Playground is level
+    if -1 <= x <= 1 and -1 <= y <= 1:
+        cpx.pixels.fill((0, 255, 0))
+
+        # Stop the tone
+        if tone_playing:
+            cpx.stop_tone()
+            tone_playing = False
+
+    else:
+        # Check the x-axis
+        if x > 1:
+            for i in range(5, 10):
+                cpx.pixels[i] = (255, 0, 0)
+
+        elif x < -1:
+            for i in range(0, 5):
+                cpx.pixels[i] = (255, 0, 0)
+
+        # Check the y-axis
+        if y > 1:
+            for i in [0, 1, 2, 7, 8, 9]:
+                cpx.pixels[i] = (255, 0, 0)
+
+        elif y < -1:
+            for i in range(2, 8):
+                cpx.pixels[i] = (255, 0, 0)
+
+        # Start a tone when not level
+        if not tone_playing:
+            cpx.start_tone(440)
+            tone_playing = True
+
+    time.sleep(0.05)
